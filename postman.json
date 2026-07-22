@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "synthese S21 - banque",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "accountId", "value": "" },
+    { "key": "transactionId", "value": "" },
+    { "key": "month", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jimmy@example.com\",\n  \"password\": \"azerty12!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.accessToken) {",
+                  "    pm.collectionVariables.set(\"token\", data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jimmy@example.com\",\n  \"password\": \"azerty12!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Create account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data._id) {",
+                  "    pm.collectionVariables.set(\"accountId\", data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/accounts", "host": ["{{base_url}}"], "path": ["accounts"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Compte de Jimmy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get all accounts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts", "host": ["{{base_url}}"], "path": ["accounts"] }
+          }
+        },
+        {
+          "name": "Global balance",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/global-balance", "host": ["{{base_url}}"], "path": ["accounts", "global-balance"] }
+          }
+        },
+        {
+          "name": "Update account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Compte joint\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete account",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Create transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.transaction && data.transaction._id) {",
+                  "    pm.collectionVariables.set(\"transactionId\", data.transaction._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/transactions", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "transactions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Courses\",\n  \"type\": \"debit\",\n  \"amount\": 42.5,\n  \"date\": \"{{$isoTimestamp}}\",\n  \"payment_method\": \"Credit Card\",\n  \"is_pending\": false,\n  \"category\": \"Food\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/transactions", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "transactions"] }
+          }
+        },
+        {
+          "name": "Get pending transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/transactions/pending", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "transactions", "pending"] }
+          }
+        },
+        {
+          "name": "Get populated transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/transactions/populated", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "transactions", "populated"] }
+          }
+        },
+        {
+          "name": "Update transaction",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/transactions/{{transactionId}}", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "transactions", "{{transactionId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Courses du mois\",\n  \"type\": \"debit\",\n  \"amount\": 55,\n  \"date\": \"{{$isoTimestamp}}\",\n  \"payment_method\": \"Bank Transfer\",\n  \"is_pending\": false,\n  \"category\": \"Food\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete transaction",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/transactions/{{transactionId}}", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "transactions", "{{transactionId}}"] }
+          }
+        },
+        {
+          "name": "Monthly stats",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = new Date();",
+                  "const month = now.getFullYear() + \"-\" + String(now.getMonth() + 1).padStart(2, \"0\");",
+                  "pm.collectionVariables.set(\"month\", month);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/accounts/{{accountId}}/{{month}}/Food", "host": ["{{base_url}}"], "path": ["accounts", "{{accountId}}", "{{month}}", "Food"] }
+          }
+        }
+      ]
+    }
+  ]
+}
