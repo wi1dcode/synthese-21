@@ -23,6 +23,8 @@ export default async (req, res, next) => {
             return res.status(403).json({ message: "Access forbidden." });
         }
 
+        transaction.account_id = transaction.account_id._id;
+
         res.locals.transaction = transaction;
 
         next();

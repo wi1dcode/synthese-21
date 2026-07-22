@@ -101,13 +101,6 @@ Authorization: Bearer <token>
 }
 ```
 
-Statistiques mensuelles (le mois est au format `YYYY-MM`) :
-
-```
-GET /api/accounts/:accountId/2026-04/Food
-Authorization: Bearer <token>
-```
-
 ## Routes de l'API
 
 | Méthode | Route | Description |
@@ -116,7 +109,7 @@ Authorization: Bearer <token>
 | POST | `/api/auth/login` | Connexion de l'utilisateur |
 | POST | `/api/accounts` | Créer un compte bancaire |
 | GET | `/api/accounts` | Voir tous ses comptes avec leur solde calculé |
-| PATCH | `/api/accounts/:accountId` | Modifier un de ses comptes |
+| PUT | `/api/accounts/:accountId` | Modifier un de ses comptes |
 | DELETE | `/api/accounts/:accountId` | Supprimer un de ses comptes (suppression en cascade des transactions) |
 | GET | `/api/accounts/global-balance` | Voir le solde cumulé de tous ses comptes |
 | POST | `/api/accounts/:accountId/transactions` | Ajouter une transaction sur un compte |
@@ -125,8 +118,7 @@ Authorization: Bearer <token>
 | DELETE | `/api/accounts/:accountId/transactions/:transactionId` | Supprimer une transaction |
 | GET | `/api/accounts/:accountId/transactions/pending` | Voir uniquement les transactions "À venir" |
 | GET | `/api/accounts/:accountId/transactions/populated` | Voir les transactions avec les détails du compte parent |
-| GET | `/api/accounts/:accountId/:month/:category` | Voir le total des dépenses d'un mois et d'une catégorie |
 
 ## Test avec Postman
 
-Le fichier `postman_collection.json` situé à la racine du projet contient l'ensemble des routes. L'importer dans Postman, renseigner les variables `base_url`, `token`, `accountId` et `transactionId`, puis tester les routes.
+Le fichier `postman.json` à la racine du projet contient l'ensemble des routes. L'importer dans Postman, puis exécuter dans l'ordre : Login (le token est enregistré automatiquement), Create account (l'`accountId` est enregistré automatiquement), Create transaction (le `transactionId` est enregistré automatiquement), puis les autres routes.

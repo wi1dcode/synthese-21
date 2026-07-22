@@ -40,7 +40,18 @@ const transactionSchema = new mongoose.Schema({
         required: true
     }
 }, {
-    timestamps: true
+    timestamps: true,
+    toJSON: {
+        transform: (doc, ret) => {
+            const accountId = ret.account_id && ret.account_id._id ? ret.account_id._id : ret.account_id;
+            const base = `/api/accounts/${accountId}/transactions/${ret._id}`;
+            ret.links = [
+                { rel: "update", method: "PUT", href: base },
+                { rel: "delete", method: "DELETE", href: base }
+            ];
+            return ret;
+        }
+    }
 });
 
 export default mongoose.model("Transaction", transactionSchema);
